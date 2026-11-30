@@ -6,16 +6,17 @@ La catena DNS combina la protezione di **Pi-hole v6** con le performance di **dn
 
 1. **Pi-hole (porta 53)**:
    - Riceve le richieste DNS da tutti i dispositivi della rete domestica e dai nodi Tailscale (`listeningMode = "ALL"`).
-   - Filtra telemetria, pubblicità, tracker e domini malevoli.
+   - Filtra telemetria, pubblicità, tracker e domini malevoli (blocklist HaGeZi Multi Pro + TIF Medium e regole personalizzate esportate in `dns-stack/pihole/adlists.csv` e `dns-stack/pihole/domainlist.csv`).
    - Ha come unico upstream `127.0.0.1#5353` e usa **Conditional Forwarding** (`revServers = [ "true,192.168.0.0/24,192.168.0.1" ]`) per risolvere i nomi host LAN tramite il router.
 
 2. **dnsproxy (porta 5353 — configurazione YAML `/etc/dnsproxy/config.yaml`)**:
-   - Risolve le query non bloccate inoltrandole in parallelo verso resolver DoH/DoH3 sicuri (con filtraggio malware, `http3: true`, `tls-min-version: 1.3`, `timeout: 3s` e fallback `tls://` su `853`):
-     - `https://9.9.9.9/dns-query` e `https://149.112.112.112/dns-query` (Quad9 Malware-blocking)
-     - `https://1.1.1.2/dns-query` e `https://1.0.0.2/dns-query` (Cloudflare Malware-blocking, con negoziazione HTTP/3 + HTTP/2)
-     - Bootstrap esplicito (`9.9.9.9`, `149.112.112.112`, `1.1.1.2`, `1.0.0.2`) e fallback DoT (`tls://1.1.1.2:853`, `tls://9.9.9.9:853`).
+   - Risolve le query non bloccate inoltrandole in parallelo verso 2 upstream primari IPv4 con diversificazione di provider e protocollo (filtraggio malware, `http3: true`, `tls-min-version: 1.3`, `timeout: 3s`):
+     - `quic://9.9.9.9:853` (Quad9 Malware-blocking DoQ)
+     - `https://1.1.1.2/dns-query` (Cloudflare Security Malware-blocking DoH/DoH3, con negoziazione HTTP/3 + fallback HTTP/2)
+     - Bootstrap esplicito (`9.9.9.9`, `149.112.112.112`, `1.1.1.2`, `1.0.0.2`) e fallback sugli IP anycast secondari via DoH (`https://149.112.112.112/dns-query`, `https://1.0.0.2/dns-query`).
    - Valida la catena crittografica DNSSEC.
    - Implementa cache ottimistica da **16 MB** (`optimistic-answer-ttl: 60s`, `optimistic-max-age: 24h`) per servire risposte sub-millisecondo.
+   - Isolato via systemd con `DynamicUser=yes`, `ProtectSystem=strict`, `MemoryDenyWriteExecute=yes`, `RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX` e `SystemCallArchitectures=native`.
 
 ---
 

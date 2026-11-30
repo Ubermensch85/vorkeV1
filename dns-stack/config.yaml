@@ -37,14 +37,12 @@ bootstrap:
   - 1.1.1.2
   - 1.0.0.2
 
-# Upstream Resolvers (Dual-provider Malware-blocking: Quad9 + Cloudflare Security DoH/DoH3)
+# Upstream Resolvers (Dual-provider IPv4: Quad9 DoQ + Cloudflare 1.1.1.2 Security DoH3)
 upstream:
-  - https://9.9.9.9/dns-query
-  - https://149.112.112.112/dns-query
+  - quic://9.9.9.9:853
   - https://1.1.1.2/dns-query
-  - https://1.0.0.2/dns-query
 
-# Emergency Fallback Resolvers (DoT)
+# Emergency Fallback Resolvers (secondary anycast IPs over DoH)
 fallback:
-  - tls://1.1.1.2:853
-  - tls://9.9.9.9:853
+  - https://149.112.112.112/dns-query
+  - https://1.0.0.2/dns-query
