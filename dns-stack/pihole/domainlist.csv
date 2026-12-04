@@ -18,6 +18,7 @@ id,type,enabled,domain,comment
 25,0,1,geolocation.onetrust.com,"OneTrust geolocalizzazione banner cookie"
 26,0,1,privacyportal-de.onetrust.com,"OneTrust portale consenso privacy"
 27,0,1,sentry.io,"Sentry error tracking (compatibilita app/siti)"
+50,0,1,cdnb.mediasetinfinity.mediaset.it,"Mediaset Infinity CDN balancer"
 31,1,1,bamgrid.com,"Blocco telemetria/endpoint Disney+ (BAMTech)"
 34,1,1,merino.services.mozilla.com,"Blocco Firefox Suggest / telemetria Mozilla"
 28,2,1,(\.|^)online-metrix\.net$,"ThreatMetrix antifrode bancario/pagamenti (PagoPA/PayPal)"

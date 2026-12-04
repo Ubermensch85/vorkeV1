@@ -55,7 +55,12 @@ vorkeV1/
 │   ├── ethtool-gro.service             # Ottimizzazione UDP GRO per throughput Tailscale
 │   └── ufw-setup.sh                    # Configurazione firewall UFW restrittivo
 ├── dns-stack/                          # Resilienza e risoluzione DNS
-│   ├── dnsproxy.service                # Unit systemd per AdGuard dnsproxy (DoQ/DoH3)
+│   ├── pihole/                         # Export e documentazione liste/regole Pi-hole v6
+│   │   ├── adlists.csv                 # Export delle adlist attive (HaGeZi)
+│   │   ├── domainlist.csv              # Export delle regole personalizzate
+│   │   └── pihole-lists.md             # Documentazione liste, eccezioni e storico fix
+│   ├── config.yaml                     # File di configurazione AdGuard dnsproxy
+│   ├── dnsproxy.service                # Unit systemd per AdGuard dnsproxy (DoQ/DoH)
 │   ├── dns-watchdog.sh                 # Monitoraggio continuo e ripristino automatico DNS
 │   ├── dns-watchdog.service            # Unit servizio watchdog
 │   ├── dns-watchdog.timer              # Timer watchdog (esecuzione ogni 2 minuti)
@@ -96,7 +101,8 @@ Il dispositivo presenta la batteria tampone CMOS non funzionante. Per evitare bl
 
 ### 2. Catena DNS (Pi-hole + dnsproxy)
 - **Porta 53:** Pi-hole riceve il traffico DNS locale, applica le liste Gravity e inoltra a `127.0.0.1:5353`.
-- **Porta 5353:** AdGuard `dnsproxy` inoltra le richieste in parallelo usando DNS-over-QUIC e DNS-over-HTTP/3 a Cloudflare e Quad9 con DNSSEC forzato.
+- **Liste e Regole Pi-hole ([`dns-stack/pihole/pihole-lists.md`](dns-stack/pihole/pihole-lists.md)):** Utilizza **HaGeZi Multi PRO** + **HaGeZi TIF Medium** in formato Adblock nativo, con eccezioni documentate (tra cui il fix CNAME `cdnb.mediasetinfinity.mediaset.it` per Mediaset Infinity su iOS) esportate in `adlists.csv` e `domainlist.csv`.
+- **Porta 5353:** AdGuard `dnsproxy` inoltra le richieste in parallelo usando DNS-over-QUIC (Quad9) e DNS-over-HTTPS HTTP/2 (Cloudflare Security) con DNSSEC forzato.
 - **DNS Guardian:** Due timer systemd verificano la risoluzione ogni 2 minuti e scaricano autonomamente i nuovi binari di `dnsproxy` al rilascio di release upstream.
 
 ### 3. Ottimizzazioni Kernel, Rete e Tailscale

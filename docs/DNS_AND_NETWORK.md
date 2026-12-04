@@ -6,7 +6,7 @@ La catena DNS combina la protezione di **Pi-hole v6** con le performance di **dn
 
 1. **Pi-hole (porta 53)**:
    - Riceve le richieste DNS da tutti i dispositivi della rete domestica e dai nodi Tailscale (`listeningMode = "ALL"`).
-   - Filtra telemetria, pubblicità, tracker e domini malevoli (blocklist HaGeZi Multi Pro + TIF Medium e regole personalizzate esportate in `dns-stack/pihole/adlists.csv` e `dns-stack/pihole/domainlist.csv`).
+   - Filtra telemetria, pubblicità, tracker e domini malevoli (blocklist HaGeZi Multi Pro + TIF Medium e regole personalizzate esportate in `dns-stack/pihole/adlists.csv` e `dns-stack/pihole/domainlist.csv`, documentate in [`dns-stack/pihole/pihole-lists.md`](../dns-stack/pihole/pihole-lists.md)).
    - Ha come unico upstream `127.0.0.1#5353` e usa **Conditional Forwarding** (`revServers = [ "true,192.168.0.0/24,192.168.0.1" ]`) per risolvere i nomi host LAN tramite il router.
 
 2. **dnsproxy (porta 5353 — configurazione YAML `/etc/dnsproxy/config.yaml`)**:
