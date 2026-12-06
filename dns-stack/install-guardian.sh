@@ -93,11 +93,15 @@ echo "[+] Test funzionamento Watchdog..."
 /usr/local/bin/dns-watchdog.sh
 
 # 9. Invio notifica di avvenuta installazione
-/usr/local/bin/guardian-notify.sh "🎉 <b>Installazione Suite DNS Guardian Completata!</b>%0A🛡️ Watchdog attivo (check ogni 60s)%0A🔄 Auto-update programmato (Mer/Dom 04:30)%0A⚡ dnsproxy ottimizzato con cache ottimistica e DoQ." || true
+/usr/local/bin/guardian-notify.sh "🎉 <b>Suite DNS Guardian Aggiornata!</b>
+━━━━━━━━━━━━━━━━━━━━━━
+🛡️ Watchdog attivo (check ogni 60s, anti-spam)
+🔄 Auto-update conservativo (ogni giorno alle 04:30)
+⚡ dnsproxy DoQ + DoH/H2 con cache ottimistica e rollback" || true
 
 echo "=========================================================="
 echo "  INSTALLAZIONE COMPLETATA CON SUCCESSO!                  "
 echo "  - Notifica Telegram inviata con successo.               "
 echo "  - Watchdog attivo: ogni 60 secondi                      "
-echo "  - Aggiornamento automatico: Mer e Dom alle 04:30        "
+echo "  - Aggiornamento conservativo: ogni giorno alle 04:30    "
 echo "=========================================================="
