@@ -137,7 +137,7 @@ ${SEP}
 
 🔐 <b>Rete &amp; Sicurezza DNS</b>
 ├ ${pi_icon} Pi-hole v6: ${pi_stats}
-├ ${dp_icon} dnsproxy: <code>${dp_ver}</code> (DoQ + DoH/H2)
+├ ${dp_icon} dnsproxy: <code>${dp_ver}</code> (Quad9 DoH/H2)
 ├ ${dnssec_str} · ${nts_str}
 └ ${ts_icon} Tailscale: <code>${ts_ip}</code> (Mesh OK)
 

@@ -1,18 +1,19 @@
 # AdGuard dnsproxy configuration
 # Optimized for Vorke V1 Plus (FTTH FiberCop IPv4 + Pi-hole + Tailscale)
+# Pi-hole -> dnsproxy (Quad9 DoH HTTP/2 TLS 1.3) -> Fallback Cloudflare Security
 
 listen-addrs:
   - 127.0.0.1
 listen-ports:
   - 5353
 
-# Upstream query mode: parallel queries all upstreams concurrently and returns fastest response
+# Upstream query mode: parallel across Quad9 primary & secondary IPv4 endpoints (fastest BGP route wins)
 upstream-mode: parallel
 
-# Outbound query timeout (3s avoids false timeouts during idle QUIC renegotiation)
+# Outbound query timeout
 timeout: 3s
 
-# Use persistent HTTP/2 over TLS 1.3 (eliminates QUIC 0-RTT timeouts on FTTH)
+# Persistent HTTP/2 over TCP + TLS 1.3 (eliminates QUIC/UDP timeouts on FTTH)
 http3: false
 
 # In-memory caching with optimistic TTL refresh
@@ -37,12 +38,12 @@ bootstrap:
   - 1.1.1.2
   - 1.0.0.2
 
-# Upstream Resolvers (Dual-provider IPv4: Quad9 DoQ + Cloudflare 1.1.1.2 Security DoH3)
+# Primary Upstream Resolvers (100% Quad9 Privacy/Security IPv4, DoH HTTP/2 TLS 1.3)
 upstream:
-  - quic://9.9.9.9:853
-  - https://1.1.1.2/dns-query
-
-# Emergency Fallback Resolvers (secondary anycast IPs over DoH)
-fallback:
+  - https://9.9.9.9/dns-query
   - https://149.112.112.112/dns-query
+
+# Emergency Fallback Resolvers (Cloudflare Security 1.1.1.2 / 1.0.0.2 DoH HTTP/2)
+fallback:
+  - https://1.1.1.2/dns-query
   - https://1.0.0.2/dns-query

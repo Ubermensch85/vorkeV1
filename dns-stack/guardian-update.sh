@@ -314,7 +314,7 @@ ${SEP}
 
 🔐 <b>Rete &amp; Sicurezza DNS</b>
 ├ ${PI_ICON} Pi-hole v6: ${PIHOLE_STATS}
-├ ${DP_ICON} dnsproxy: <code>${INSTALLED_DNSPROXY}</code> (DoQ + DoH/H2)
+├ ${DP_ICON} dnsproxy: <code>${INSTALLED_DNSPROXY}</code> (Quad9 DoH/H2)
 ├ ${DNSSEC_STR} · ${NTS_STR}
 └ ${TS_ICON} Tailscale: <code>${TAILSCALE_IP}</code> (Mesh OK)
 
