@@ -23,6 +23,26 @@ Guida completa ai parametri BIOS consigliati per il **Vorke V1 Plus** utilizzato
 
 ---
 
+## 1.5 Checklist Immediata Dopo Sostituzione Batteria CMOS
+
+Quando sostituisci la batteria tampone CR2032, **il BIOS si resetta completamente ai valori di fabbrica**. Al primo avvio con monitor e tastiera, controlla subito queste voci critiche (che potrebbero bloccare l'avvio, la rete DNSSEC o la gestione termica se lasciate resettate):
+
+| Percorso nel BIOS | Voce che si resetta | Cosa impostare subito | Perché è critica al primo avvio |
+| :--- | :--- | :--- | :--- |
+| `Main` | **System Date** / **System Time** | **Data e ora correnti (UTC o locale)** | Una data resettata al 2017 fa fallire certificati TLS e validazione **DNSSEC** (`dnsproxy`/Pi-hole) finché NTP non sincronizza |
+| `Boot` | **Boot Option #1** | **`debian`** *(su `SATA3 60GB SSD`)* | Assicura che il sistema avvii subito GRUB/Debian e non altri dispositivi |
+| `Security` → `Secure Boot` | **Attempt Secure Boot** | **`Disabled`** | Se il reset lo riattiva, può impedire il boot o il caricamento di driver/moduli |
+| `Chipset` → `South Cluster Configuration` → `SATA Drives` | **SATA Mode Selection** | **`AHCI`** | Indispensabile per rilevare correttamente i due SSD SATA su Linux |
+| `Chipset` → `South Cluster Configuration` → `Miscellaneous Configuration` | **State After G3** | **`S0 State`** | Al reset torna sempre al default **`S5 State`** (spento dopo blackout) |
+| `Chipset` → `South Cluster Configuration` → `Miscellaneous Configuration` | **Wake On Lan** | **`Enable`** | Verifica che resti attivo per accensione remota da LAN |
+| `Chipset` → `Uncore Configuration` | **Integrated Graphics Device** / **DVMT Pre-Allocated** | **`Enable`** / **`64M`** | Necessario per console video e accelerazione VA-API (`i915` / Jellyfin) |
+| `Advanced` → `Thermal` | **DPTF** / **FAN Device** | **`Enable`** / **`Enabled`** | Necessario affinché `fan-control.sh` continui a pilotare la ventola |
+| `Advanced` → `CPU Configuration` | **Intel Virtualization Technology** / **EIST** / **C-States** | **`Enabled`** | Verifica che virtualizzazione e risparmio energetico CPU restino attivi |
+
+> Dopo aver verificato queste voci critiche, applica nella stessa sessione BIOS anche tutte le ottimizzazioni della **Checklist Rapida** qui sotto (che dopo un reset CMOS tornano tutte ai rispettivi valori di default).
+
+---
+
 ## 2. Checklist Rapida (Modifiche Principali)
 
 Tabella sintetica delle modifiche realmente utili da applicare rispetto ai valori di default:
