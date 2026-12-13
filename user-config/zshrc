@@ -128,8 +128,8 @@ alias pi='sudo systemctl status pihole-FTL'
 alias smb='sudo systemctl status smbd'
 alias dns='sudo systemctl status dnsproxy'
 alias ts='sudo tailscale status'
-alias media-on='sudo systemctl start smbd transmission-daemon plexmediaserver jellyfin && echo "✔ Media stack attivo (Samba, Transmission, Plex, Jellyfin)"'
-alias media-off='sudo systemctl stop smbd nmbd transmission-daemon plexmediaserver jellyfin && echo "✔ Media stack fermo (Samba, Transmission, Plex, Jellyfin)"'
+alias media-on='sudo systemctl start smbd transmission-daemon plexmediaserver && echo "✔ Media stack attivo (Samba, Transmission, Plex)"'
+alias media-off='sudo systemctl stop smbd nmbd transmission-daemon plexmediaserver && echo "✔ Media stack fermo (Samba, Transmission, Plex)"'
 
 # ------------------------------------------------------------------------------
 # 6) Environment
