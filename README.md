@@ -88,6 +88,14 @@ vorkeV1/
 │   ├── torrent-sort.py                 # Smistatore intelligente film/serie e refresh Plex
 │   ├── addtrackers.sh                  # Aggiunta tracker pubblici ai torrent Transmission
 │   └── mariachiara.service             # Servizio systemd per bot aggiuntivo
+├── multimedia/                         # Configurazioni servizi multimediali (on-demand, stop/disabled)
+│   ├── jellyfin/
+│   │   ├── encoding.xml                # Accelerazione hardware VA-API (Intel Celeron J3455) e throttling
+│   │   └── network.xml                 # Subnet locali LAN + Tailscale
+│   ├── samba/
+│   │   └── smb.conf                    # Samba SMB3 cifrato, senza NetBIOS, con moduli Apple
+│   └── transmission/
+│       └── settings.json               # Configurazione Transmission (porta fissa 51413, encryption=2, umask 002)
 └── user-config/
     └── zshrc                           # Configurazione shell ZSH e alias di sistema
 ```
