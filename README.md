@@ -37,6 +37,7 @@ vorkeV1/
 ├── .gitignore                          # Esclusione log, file temporanei e segreti
 ├── docs/                               # Guide tecniche di dettaglio
 │   ├── ARCHITECTURE.md                 # Diagramma flussi, porte e matrici servizi
+│   ├── BIOS_OPTIMIZATION.md            # Guida completa ai parametri BIOS AMI Aptio 5.12
 │   ├── HARDWARE_AND_BOOT.md            # Workaround batteria CMOS e controllo ventola
 │   ├── DNS_AND_NETWORK.md              # Configurazione Pi-hole v6, dnsproxy e sysctl
 │   ├── AUTOMATIONS_AND_SERVICES.md     # Cleaner symlink, smistamento torrent, Plex
@@ -132,6 +133,7 @@ Il dispositivo presenta la batteria tampone CMOS non funzionante. Per evitare bl
 
 Per approfondire ciascun sottosistema, consultare i documenti nella cartella `docs/`:
 - [Architettura del Sistema e Flussi di Rete](docs/ARCHITECTURE.md)
+- [Ottimizzazione BIOS/UEFI (AMI Aptio 5.12)](docs/BIOS_OPTIMIZATION.md)
 - [Hardware, BIOS e Workaround CMOS](docs/HARDWARE_AND_BOOT.md)
 - [Stack DNS, dnsproxy e Sysctl](docs/DNS_AND_NETWORK.md)
 - [Automazioni, Media e Servizi di Background](docs/AUTOMATIONS_AND_SERVICES.md)
