@@ -1,0 +1,4 @@
+# Copia in /etc/dns-guardian/healthchecks.conf con permessi 600 (root:root)
+# NON committare mai gli UUID reali su GitHub!
+HC_HEARTBEAT_URL="https://hc-ping.com/YOUR-HEARTBEAT-UUID"
+HC_GUARDIAN_UPDATE_URL="https://hc-ping.com/YOUR-GUARDIAN-UPDATE-UUID"

@@ -19,6 +19,14 @@ LOG_FILE="/tmp/guardian-update-$(date +'%Y%m%d-%H%M%S').log"
 exec 200>"$LOCK_FILE"
 flock -n 200 || { echo "Aggiornamento già in corso. Esco."; exit 0; }
 
+# ── Healthchecks.io ──────────────────────────────────────────────────────────
+[[ -f "/etc/dns-guardian/healthchecks.conf" ]] && source "/etc/dns-guardian/healthchecks.conf"
+
+hc_ping() {
+    local url="${1:-}" suffix="${2:-}"
+    [[ -n "$url" ]] && curl -fsS -m 10 --retry 3 -o /dev/null "${url}${suffix}" 2>/dev/null || true
+}
+
 log() {
     echo "[$(date '+%Y-%m-%d %H:%M:%S')] $1" | tee -a "$LOG_FILE"
 }
@@ -107,6 +115,7 @@ get_uptime_short() {
 }
 
 log "=== Avvio Procedura di Aggiornamento Sicuro Guardian (Roccella) ==="
+hc_ping "${HC_GUARDIAN_UPDATE_URL:-}" "/start"
 
 # Pre-flight check: verifica che la catena DNS sia integra prima di toccare il sistema
 if ! dig @127.0.0.1 -p 53 cloudflare.com +short +time=2 +tries=1 >/dev/null 2>&1; then
@@ -117,6 +126,7 @@ if ! dig @127.0.0.1 -p 53 cloudflare.com +short +time=2 +tries=1 >/dev/null 2>&1
 ${SEP}
 La catena DNS locale presenta anomalie prima dell'aggiornamento.
 Nessuna modifica effettuata per proteggere la connessione di casa."
+    hc_ping "${HC_GUARDIAN_UPDATE_URL:-}" "/fail"
     rm -f "$LOG_FILE"
     exit 1
 fi
@@ -329,6 +339,11 @@ ${UPDATE_BLOCK}${EXTRA_NOTES}"
 fi
 
 notify "$REPORT"
+if [[ $DNS_OK -eq 1 && ${#ERRORS[@]} -eq 0 ]]; then
+    hc_ping "${HC_GUARDIAN_UPDATE_URL:-}"
+else
+    hc_ping "${HC_GUARDIAN_UPDATE_URL:-}" "/fail"
+fi
 log "=== Procedura completata ==="
 rm -f "$LOG_FILE"
 [[ $DNS_OK -eq 1 ]] && exit 0 || exit 1
