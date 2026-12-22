@@ -10,14 +10,13 @@
 
 ---
 
-## 2. Workaround Batteria CMOS Esausta (`cmos-safe.cfg`)
+## 2. Configurazione Boot Headless & Ottimizzazioni Kernel (`cmos-safe.cfg`)
 
-Nei dispositivi Vorke V1 Plus con batteria a bottone CMOS scarica o disconnessa, la perdita della configurazione BIOS all'interruzione di alimentazione può causare instabilità con il timer di sistema HPET predefinito e blocchi in fase di boot.
-
-Per garantire un riavvio headless sempre affidabile:
+Originariamente creata come workaround per la batteria CMOS scarica, questa configurazione GRUB è stata aggiornata dopo la **sostituzione della batteria CMOS** e l'ottimizzazione del BIOS ([BIOS_OPTIMIZATION.md](BIOS_OPTIMIZATION.md)) per garantire un avvio headless affidabile, basso overhead DMA con VT-d attivo e compressione `zswap` efficiente su 4 GB di RAM:
 
 ```ini
-# Timeout visibile per selezione manuale se problemi
+# Headless server safe boot configuration (Vorke V1 Plus)
+# Timeout visibile per selezione manuale in caso di emergenza
 GRUB_TIMEOUT=5
 GRUB_RECORDFAIL_TIMEOUT=5
 GRUB_TIMEOUT_STYLE=menu
@@ -25,13 +24,19 @@ GRUB_TIMEOUT_STYLE=menu
 # Disabilita ricerca altri OS (velocizza boot)
 GRUB_DISABLE_OS_PROBER=true
 
-# Console testuale pura (affidabile, nessun crash framebuffer)
+# Console testuale (affidabile, no GUI)
 GRUB_TERMINAL=console
 GRUB_GFXPAYLOAD_LINUX=text
 
-# Kernel clocksource: forza TSC invece di HPET
-GRUB_CMDLINE_LINUX_DEFAULT="quiet clocksource=tsc"
+# Kernel: TSC clocksource, IOMMU passthrough (VT-d), zswap zstd, noncq su FORESEE SSD (ata2)
+GRUB_CMDLINE_LINUX_DEFAULT="quiet clocksource=tsc iommu=pt zswap.enabled=1 zswap.compressor=zstd zswap.zpool=zsmalloc libata.force=2.00:noncq"
 ```
+
+### Note tecniche post-sostituzione CMOS
+- **RTC reale attivo:** con la nuova batteria CMOS il modulo `rtc_cmos` mantiene data/ora al boot; il pacchetto `fake-hwclock` è stato rimosso per evitare scritture orarie inutili sull'SSD.
+- **Compressore `zswap` su `zstd`:** poiché `zstd` è un modulo caricabile in Debian 13, viene precaricato via `/etc/modules-load.d/zswap.conf` e attivato tramite `/etc/tmpfiles.d/zswap.conf` (`w /sys/module/zswap/parameters/compressor - - - - zstd`).
+- **IOMMU passthrough (`iommu=pt`):** mantiene attivo Intel VT-d senza overhead di traduzione DMA su NIC Gigabit (`r8169`) e SSD SATA.
+- **Wake-on-LAN (`enp1s0`):** abilitato sia in BIOS sia lato OS (`ethtool -s enp1s0 wol g` dentro `ethtool-gro.service`).
 
 ### Installazione
 Copiare la configurazione in `/etc/default/grub.d/cmos-safe.cfg` ed eseguire:

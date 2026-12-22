@@ -105,8 +105,8 @@ vorkeV1/
 
 ## Componenti Principali
 
-### 1. Hardware & Workaround Boot CMOS
-Il dispositivo presenta la batteria tampone CMOS non funzionante. Per evitare blocchi al boot dovuti alla perdita dei registri hardware, `cmos-safe.cfg` impone al kernel `clocksource=tsc` e visualizza sempre il menu di boot GRUB in console testuale. Inoltre, `fan-control.sh` gestisce l'accensione della ventola solo quando la CPU supera i 55°C, spegnendola al di sotto dei 45°C.
+### 1. Hardware, BIOS & Boot Headless
+La batteria tampone CMOS è stata sostituita e il BIOS AMI Aptio 5.12 è stato ottimizzato ([`docs/BIOS_OPTIMIZATION.md`](docs/BIOS_OPTIMIZATION.md)) con riaccensione automatica dopo blackout (`State After G3 = S0 State`), periferiche inutilizzate disabilitate (HD-Audio, eMMC, HPET) e VT-d attivo. Lato Linux, `cmos-safe.cfg` mantiene `clocksource=tsc`, `iommu=pt`, `zswap` con `zstd` e console testuale GRUB, mentre `fan-control.sh` gestisce l'accensione della ventola solo quando la CPU supera i 55°C, spegnendola al di sotto dei 45°C.
 
 ### 2. Catena DNS (Pi-hole + dnsproxy)
 - **Porta 53:** Pi-hole riceve il traffico DNS locale, applica le liste Gravity e inoltra a `127.0.0.1:5353`.
