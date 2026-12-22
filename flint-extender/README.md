@@ -9,7 +9,7 @@ Configurazione ottimizzata per utilizzare il **GL.iNet Flint (GL-AX1800)** come 
 | Parametro | Valore Configurato | Motivazione |
 | :--- | :--- | :--- |
 | **Modalità Operativa** | **Extender Mode (`relayd` L2)** | Nessun doppio NAT; DHCP disattivato sul Flint; tutti i client ricevono IP dal TP-Link (`192.168.0.x`) e DNS dal Pi-hole (`192.168.0.8`). |
-| **IP Gestionale Flint** | **`192.168.0.9`** (`flint.lan`) | Subito dopo il Vorke (`192.168.0.8`), sempre raggiungibile in LAN. |
+| **IP Gestionale Flint** | **`192.168.0.12`** (`flint.lan`) | Prenotazione DHCP statica su TP-Link EX820v (`92:83:C4:12:7D:03`) + record locale Pi-hole (`flint.lan`), sempre raggiungibile in LAN senza conflitti. |
 | **Radio 2.4 GHz** | **Disabilitata** | Coerenza totale con l'architettura 5 GHz-only (zero *band-steering* verso 2.4 GHz congestionata). |
 | **Radio 5 GHz (STA + AP)** | **Canale `48`**, **`80 MHz` (`HE80`)** | Allineata al TP-Link EX820v (non-DFS); stesso SSID e `WPA2-PSK [AES]`. |
 | **Potenza TX 5 GHz** | **`17 dBm`** (~50 mW, Medio) | Evita la sovrapposizione eccessiva delle celle radio e impedisce ai dispositivi Apple di restare agganciati al nodo più lontano (*sticky client*). |
@@ -47,8 +47,8 @@ scp ~/vorkeV1/flint-extender/setup-flint-extender.sh root@<IP_TEMPORANEO_FLINT>:
 ssh root@<IP_TEMPORANEO_FLINT> "sh /tmp/setup-flint-extender.sh"
 ```
 
-Lo script **legge automaticamente SSID e password** dal collegamento Extender appena creato (nessuna credenziale salvata su GitHub!), disattiva la 2.4 GHz, imposta l'IP statico **`192.168.0.9`**, calibra potenza TX a `17 dBm`, disattiva TWT, attiva `802.11k/v` e punta il DNS al Pi-hole (`192.168.0.8`).
+Lo script **legge automaticamente SSID e password** dal collegamento Extender appena creato (nessuna credenziale salvata su GitHub!), disattiva la 2.4 GHz, calibra potenza TX a `17 dBm`, disattiva TWT, attiva `802.11k/v` (`802.11r` OFF) e mantiene il DNS puntato al Pi-hole (`192.168.0.8`).
 
-### 4. Rifinitura Finale (Appena è Online)
-- Aggiungi la prenotazione DHCP sul TP-Link EX820v per il MAC del Flint $\rightarrow$ `192.168.0.9` (`flint-extender`).
-- Aggiungi `192.168.0.9 flint.lan` in Pi-hole (`pihole.toml`).
+### 4. Rifinitura Finale (Applicata)
+- Prenotazione DHCP statica sul TP-Link EX820v: `92:83:C4:12:7D:03` $\rightarrow$ **`192.168.0.12`** (`flint`).
+- Record DNS locale in Pi-hole (`/etc/pihole/pihole.toml`): `192.168.0.12 flint.lan flint flint-extender`.
