@@ -12,7 +12,7 @@ Configurazione ottimizzata per utilizzare il **GL.iNet Flint (GL-AX1800)** come 
 | **IP Gestionale Flint** | **`192.168.0.12`** (`flint.lan`) | Prenotazione DHCP statica su TP-Link EX820v (`92:83:C4:12:7D:03`) + record locale Pi-hole (`flint.lan`), sempre raggiungibile in LAN senza conflitti. |
 | **Radio 2.4 GHz** | **Disabilitata** | Coerenza totale con l'architettura 5 GHz-only (zero *band-steering* verso 2.4 GHz congestionata). |
 | **Radio 5 GHz (STA + AP)** | **Canale `48`**, **`80 MHz` (`HE80`)** | Allineata al TP-Link EX820v (non-DFS); stesso SSID e `WPA2-PSK [AES]`. |
-| **Potenza TX 5 GHz** | **`17 dBm`** (~50 mW, Medio) | Evita la sovrapposizione eccessiva delle celle radio e impedisce ai dispositivi Apple di restare agganciati al nodo più lontano (*sticky client*). |
+| **Potenza TX 5 GHz** | **`21 dBm`** (~125 mW) | Bilancia il backhaul in trasmissione verso il TP-Link (`864.8 Mbps` TX, `-59 dBm`) restando sotto il massimo legale EU (`23 dBm`) per mantenere pulito il roaming. |
 | **Roaming & VoIP** | **`802.11k` + `802.11v` ON**, **`802.11r` OFF**, **`TWT` OFF** | Assistenza al roaming pulita tra AP di marche diverse (TP-Link + GL.iNet) e zero micro-freeze su FaceTime/VoIP. |
 | **Servizi Extra** | **Disabilitati** | AdGuardHome, DDNS, VPN, Guest Wi-Fi spenti per dedicare la CPU al solo forwarding L2. |
 
@@ -47,7 +47,7 @@ scp ~/vorkeV1/flint-extender/setup-flint-extender.sh root@<IP_TEMPORANEO_FLINT>:
 ssh root@<IP_TEMPORANEO_FLINT> "sh /tmp/setup-flint-extender.sh"
 ```
 
-Lo script **legge automaticamente SSID e password** dal collegamento Extender appena creato (nessuna credenziale salvata su GitHub!), disattiva la 2.4 GHz, calibra potenza TX a `17 dBm`, disattiva TWT, attiva `802.11k/v` (`802.11r` OFF) e mantiene il DNS puntato al Pi-hole (`192.168.0.8`).
+Lo script **legge automaticamente SSID e password** dal collegamento Extender appena creato (nessuna credenziale salvata su GitHub!), disattiva la 2.4 GHz, calibra potenza TX a `21 dBm`, disattiva TWT, attiva `802.11k/v` (`802.11r` OFF) e mantiene il DNS puntato al Pi-hole (`192.168.0.8`).
 
 ### 4. Rifinitura Finale (Applicata)
 - Prenotazione DHCP statica sul TP-Link EX820v: `92:83:C4:12:7D:03` $\rightarrow$ **`192.168.0.12`** (`flint`).
