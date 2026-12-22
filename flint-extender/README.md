@@ -12,9 +12,10 @@ Configurazione ottimizzata per utilizzare il **GL.iNet Flint (GL-AX1800)** come 
 | **IP Gestionale Flint** | **`192.168.0.12`** (`flint.lan`) | Prenotazione DHCP statica su TP-Link EX820v (`92:83:C4:12:7D:03`) + record locale Pi-hole (`flint.lan`), sempre raggiungibile in LAN senza conflitti. |
 | **Radio 2.4 GHz** | **Disabilitata** | Coerenza totale con l'architettura 5 GHz-only (zero *band-steering* verso 2.4 GHz congestionata). |
 | **Radio 5 GHz (STA + AP)** | **Canale `48`**, **`80 MHz` (`HE80`)** | Allineata al TP-Link EX820v (non-DFS); stesso SSID e `WPA2-PSK [AES]`. |
-| **Potenza TX 5 GHz** | **`21 dBm`** (~125 mW) | Bilancia il backhaul in trasmissione verso il TP-Link (`864.8 Mbps` TX, `-59 dBm`) restando sotto il massimo legale EU (`23 dBm`) per mantenere pulito il roaming. |
+| **Potenza TX 5 GHz** | **`21 dBm`** (~125 mW) | Bilancia il backhaul in trasmissione verso il TP-Link (`864.8 Mbps` TX, `-58 dBm`) restando sotto il massimo legale EU (`23 dBm`) per mantenere pulito il roaming. |
+| **Wi-Fi 6 & CPU** | **`he_bss_color=16`**, **`packet_steering=1`**, **`wds=0`** | Coesistenza co-canale Wi-Fi 6 allineata al TP-Link, distribuzione pacchetti RX (`rps_cpus=f`) sui 4 core Cortex-A53 e rimozione overhead WDS su `relayd`. |
 | **Roaming & VoIP** | **`802.11k` + `802.11v` ON**, **`802.11r` OFF**, **`TWT` OFF** | Assistenza al roaming pulita tra AP di marche diverse (TP-Link + GL.iNet) e zero micro-freeze su FaceTime/VoIP. |
-| **Servizi Extra** | **Disabilitati** | AdGuardHome, DDNS, VPN, Guest Wi-Fi spenti per dedicare la CPU al solo forwarding L2. |
+| **Servizi Extra** | **Disabilitati** | AdGuardHome, DDNS, VPN, Guest Wi-Fi, `kmwan` (zero ping esterni verso `8.8.8.8`/`1.1.1.1`) e `avahi-daemon` (UDP `5353`) spenti per privacy e CPU dedicata al forwarding L2. |
 
 ---
 

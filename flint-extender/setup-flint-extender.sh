@@ -14,10 +14,10 @@
 
 set -eu
 
-FLINT_STATIC_IP="192.168.0.9"
+FLINT_STATIC_IP="192.168.0.12"
 GATEWAY_IP="192.168.0.1"
 PIHOLE_DNS="192.168.0.8"
-TX_POWER_5G="17" # dBm (~50 mW): balanced cell size to prevent sticky clients & co-channel interference
+TX_POWER_5G="21" # dBm (~125 mW): balanced cell size & strong 5 GHz backhaul (<23 dBm EU limit)
 
 echo ">>> [1/5] Checking current GL.iNet wireless interfaces..."
 # Detect the 5 GHz radio device (usually wifi0 on GL-AX1800 QSDK / radio0 on mainline OpenWrt)
@@ -62,6 +62,7 @@ echo "    Uplink STA found: $STA_IFACE (SSID: $MAIN_SSID)"
 echo ">>> [2/5] Disabling 2.4 GHz radio & Guest Wi-Fi (5 GHz-only architecture)..."
 if [ -n "$RADIO_2G" ]; then
     uci set "wireless.${RADIO_2G}.disabled=1"
+    uci set "wireless.${RADIO_2G}.country=IT"
 fi
 for iface in $(uci show wireless | awk -F'[.=]' '/=wifi-iface$/ {print $2}'); do
     dev=$(uci -q get "wireless.${iface}.device" || true)
@@ -76,8 +77,10 @@ uci set "wireless.${RADIO_5G}.country=IT"
 uci set "wireless.${RADIO_5G}.channel=48"
 uci set "wireless.${RADIO_5G}.htmode=HE80"
 uci set "wireless.${RADIO_5G}.txpower=${TX_POWER_5G}"
+uci set "wireless.${RADIO_5G}.he_bss_color=16"
 # Disable TWT to eliminate Apple FaceTime/VoIP micro-sleep jitter
 uci set "wireless.${RADIO_5G}.he_twt_required=0"
+uci set "wireless.${STA_IFACE}.encryption=psk2+ccmp"
 
 # Configure 5 GHz AP interface to match TP-Link EX820v seamlessly
 for iface in $(uci show wireless | awk -F'[.=]' '/=wifi-iface$/ {print $2}'); do
@@ -95,6 +98,7 @@ for iface in $(uci show wireless | awk -F'[.=]' '/=wifi-iface$/ {print $2}'); do
         uci set "wireless.${iface}.bss_transition=1"
         uci set "wireless.${iface}.ieee80211r=0"
         uci set "wireless.${iface}.wmm=1"
+        uci set "wireless.${iface}.wds=0"
         uci set "wireless.${iface}.disassoc_low_ack=1"
     fi
 done
@@ -118,8 +122,12 @@ if uci -q get network.wwan >/dev/null 2>&1; then
     uci add_list "network.wwan.dns=${PIHOLE_DNS}"
 fi
 
-echo ">>> [5/5] Disabling unneeded services & committing changes..."
-for svc in adguardhome gl_ddns gl_tertf tailscale; do
+echo ">>> [5/5] Enabling Packet Steering, disabling unneeded services & committing changes..."
+uci set network.globals.packet_steering='1'
+uci set kmwan.global.enable='0' 2>/dev/null || true
+uci commit kmwan 2>/dev/null || true
+
+for svc in adguardhome gl_ddns gl_tertf tailscale kmwan avahi-daemon; do
     if [ -x "/etc/init.d/${svc}" ]; then
         "/etc/init.d/${svc}" stop 2>/dev/null || true
         "/etc/init.d/${svc}" disable 2>/dev/null || true
@@ -134,6 +142,7 @@ echo ">>> Reloading network and wireless..."
 /etc/init.d/dnsmasq restart 2>/dev/null || true
 wifi reload
 /etc/init.d/network reload
+/etc/init.d/packet_steering reload 2>/dev/null || true
 
 echo ""
 echo "=================================================================="
