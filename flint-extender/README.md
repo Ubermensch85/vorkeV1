@@ -15,7 +15,7 @@ Configurazione ottimizzata per utilizzare il **GL.iNet Flint (GL-AX1800)** come 
 | **Potenza TX 5 GHz** | **`21 dBm`** (~125 mW) | Bilancia il backhaul in trasmissione verso il TP-Link (`864.8 Mbps` TX, `-58 dBm`) restando sotto il massimo legale EU (`23 dBm`) per mantenere pulito il roaming. |
 | **Wi-Fi 6 & CPU** | **`he_bss_color=16`**, **`packet_steering=1`**, **`wds=0`** | Coesistenza co-canale Wi-Fi 6 allineata al TP-Link, distribuzione pacchetti RX (`rps_cpus=f`) sui 4 core Cortex-A53 e rimozione overhead WDS su `relayd`. |
 | **Roaming & VoIP** | **`802.11k` + `802.11v` ON**, **`802.11r` OFF**, **`TWT` OFF** | Assistenza al roaming pulita tra AP di marche diverse (TP-Link + GL.iNet) e zero micro-freeze su FaceTime/VoIP. |
-| **Servizi Extra** | **Disabilitati** | AdGuardHome, DDNS, VPN, Guest Wi-Fi, `kmwan` (zero ping esterni verso `8.8.8.8`/`1.1.1.1`) e `avahi-daemon` (UDP `5353`) spenti per privacy e CPU dedicata al forwarding L2. |
+| **Servizi Extra** | **Ottimizzati** | AdGuardHome, DDNS, VPN, Guest Wi-Fi e `avahi-daemon` (UDP `5353`) spenti; `kmwan` mantenuto attivo (pilota il LED di stato `gl_led`) ma ripulito dai ping Google/OpenDNS verso soli **`9.9.9.9` e `1.1.1.2`**. |
 
 ---
 

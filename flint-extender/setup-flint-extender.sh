@@ -122,12 +122,16 @@ if uci -q get network.wwan >/dev/null 2>&1; then
     uci add_list "network.wwan.dns=${PIHOLE_DNS}"
 fi
 
-echo ">>> [5/5] Enabling Packet Steering, disabling unneeded services & committing changes..."
+echo ">>> [5/5] Enabling Packet Steering, tuning kmwan & disabling unneeded services..."
 uci set network.globals.packet_steering='1'
-uci set kmwan.global.enable='0' 2>/dev/null || true
+# Keep kmwan enabled (required by gl_led for solid online LED), replace Google/OpenDNS pings with Quad9 + Cloudflare Security
+uci set kmwan.global.enable='1' 2>/dev/null || true
+uci -q delete kmwan.wwan.tracks || true
+uci add_list kmwan.wwan.tracks='ping,9.9.9.9'
+uci add_list kmwan.wwan.tracks='ping,1.1.1.2'
 uci commit kmwan 2>/dev/null || true
 
-for svc in adguardhome gl_ddns gl_tertf tailscale kmwan avahi-daemon; do
+for svc in adguardhome gl_ddns gl_tertf tailscale avahi-daemon; do
     if [ -x "/etc/init.d/${svc}" ]; then
         "/etc/init.d/${svc}" stop 2>/dev/null || true
         "/etc/init.d/${svc}" disable 2>/dev/null || true
