@@ -2,7 +2,7 @@
 # =============================================================================
 # guardian-update.sh — Agente di Aggiornamento Sicuro con Rollback Automatico
 # Host: Vorke V1 Plus (Roccella — Remoto / Casa Genitori)
-# Politica: Modalità Conservativa (zero downtime, nessun reboot automatico cieco)
+# Politica: Modalità Conservativa + Safe Reboot (solo con 0 errori e 0 SSH attive)
 # =============================================================================
 set -uo pipefail
 
@@ -293,9 +293,21 @@ if [[ "${HELD_BACK:-0}" -gt 0 ]]; then
     EXTRA_NOTES="${EXTRA_NOTES}
 ℹ️ <b>${HELD_BACK}</b> pacchetti trattenuti (richiedono verifica manuale)."
 fi
+SCHEDULE_REBOOT=0
 if [[ -f /var/run/reboot-required ]]; then
-    EXTRA_NOTES="${EXTRA_NOTES}
-⚠️ <b>Riavvio manuale consigliato</b> (nuovo kernel — nessun riavvio automatico per sicurezza)."
+    if [[ $DNS_OK -eq 1 && ${#ERRORS[@]} -eq 0 ]]; then
+        if [[ -z "$(who 2>/dev/null || true)" ]]; then
+            SCHEDULE_REBOOT=1
+            EXTRA_NOTES="${EXTRA_NOTES}
+🔄 <b>Riavvio automatico programmato</b> tra 1 minuto (nuovo kernel/librerie)."
+        else
+            EXTRA_NOTES="${EXTRA_NOTES}
+⚠️ <b>Riavvio rimandato</b> (sessione SSH attiva — richiesto riavvio manuale)."
+        fi
+    else
+        EXTRA_NOTES="${EXTRA_NOTES}
+⚠️ <b>Riavvio annullato</b> per sicurezza (anomalie rilevate durante la manutenzione)."
+    fi
 fi
 
 if [[ $DNS_OK -eq 0 || ${#ERRORS[@]} -gt 0 ]]; then
@@ -346,4 +358,8 @@ else
 fi
 log "=== Procedura completata ==="
 rm -f "$LOG_FILE"
+if [[ $SCHEDULE_REBOOT -eq 1 ]]; then
+    logger -t guardian-update "Riavvio automatico programmato (+1 min) per /var/run/reboot-required."
+    /sbin/shutdown -r +1 "Guardian Safe Reboot: applicazione nuovo kernel/librerie" >/dev/null 2>&1 || true
+fi
 [[ $DNS_OK -eq 1 ]] && exit 0 || exit 1

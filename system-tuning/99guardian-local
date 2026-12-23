@@ -1,0 +1,4 @@
+// Gestione riavvii affidata esclusivamente a guardian-update.sh (Safe Reboot)
+Unattended-Upgrade::Automatic-Reboot "false";
+Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";
+Unattended-Upgrade::Remove-New-Unused-Dependencies "true";
