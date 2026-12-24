@@ -66,12 +66,18 @@ if [ -f "/etc/systemd/system/dnsproxy.service" ]; then
 fi
 cp "$SRC_DIR/dnsproxy.service" /etc/systemd/system/dnsproxy.service
 
-# 5. Installazione unità systemd (Watchdog + Auto-Updater)
+# 5. Installazione unità systemd (Watchdog + Auto-Updater + Report Settimanale + Healthchecks)
 echo "[+] Installazione servizi e timer systemd..."
 cp "$SRC_DIR/dns-watchdog.service" /etc/systemd/system/dns-watchdog.service
 cp "$SRC_DIR/dns-watchdog.timer" /etc/systemd/system/dns-watchdog.timer
 cp "$SRC_DIR/guardian-update.service" /etc/systemd/system/guardian-update.service
 cp "$SRC_DIR/guardian-update.timer" /etc/systemd/system/guardian-update.timer
+cp "$SRC_DIR/guardian-weekly-report.service" /etc/systemd/system/guardian-weekly-report.service
+cp "$SRC_DIR/guardian-weekly-report.timer" /etc/systemd/system/guardian-weekly-report.timer
+if [ -f "$SRC_DIR/healthchecks-heartbeat.service" ]; then
+    cp "$SRC_DIR/healthchecks-heartbeat.service" /etc/systemd/system/healthchecks-heartbeat.service
+    cp "$SRC_DIR/healthchecks-heartbeat.timer" /etc/systemd/system/healthchecks-heartbeat.timer
+fi
 
 # 6. Configurazione sudoers per esecuzione manuale da utente ubermensch senza password
 SUDOERS_FILE="/etc/sudoers.d/ubermensch-guardian"
@@ -87,6 +93,10 @@ systemctl daemon-reload
 systemctl restart dnsproxy.service
 systemctl enable --now dns-watchdog.timer
 systemctl enable --now guardian-update.timer
+systemctl enable --now guardian-weekly-report.timer
+if [ -f "/etc/dns-guardian/healthchecks.conf" ]; then
+    systemctl enable --now healthchecks-heartbeat.timer
+fi
 
 # 8. Test immediato del Watchdog
 echo "[+] Test funzionamento Watchdog..."

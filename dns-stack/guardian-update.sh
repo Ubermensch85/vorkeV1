@@ -83,6 +83,10 @@ check_nts_status() {
     if command -v chronyc &>/dev/null; then
         local leap
         leap=$(chronyc tracking 2>/dev/null | awk -F': ' '/Leap status/{print $2}' | xargs)
+        if [[ "$leap" != "Normal" ]]; then
+            chronyc waitsync 10 0 0 3 >/dev/null 2>&1 || true
+            leap=$(chronyc tracking 2>/dev/null | awk -F': ' '/Leap status/{print $2}' | xargs)
+        fi
         [[ "$leap" == "Normal" ]] && echo "🟢 NTS: <b>Sync</b>" || echo "⚠️ NTS: <b>${leap:-N/D}</b>"
     else
         echo "⚪ NTS: <b>N/D</b>"
@@ -323,7 +327,8 @@ ${ERR_TXT}
 
 ⚡ Router <code>${PING_ROUTER}</code> · Quad9 <code>${PING_QUAD9}</code> · CF <code>${PING_CF}</code>
 🖥️ CPU <code>${CPU_TEMP}</code> · RAM <code>${RAM_PCT}</code> · Disco <code>${DISK_PCT}</code>${EXTRA_NOTES}"
-else
+    notify "$REPORT"
+elif [[ ${#UPDATED_ITEMS[@]} -gt 0 || -n "$EXTRA_NOTES" ]]; then
     if [[ ${#UPDATED_ITEMS[@]} -gt 0 ]]; then
         UPDATE_BLOCK=$(printf "• %s\n" "${UPDATED_ITEMS[@]}")
     else
@@ -348,9 +353,11 @@ ${SEP}
 
 📦 <b>Aggiornamenti (Modalità Sicura)</b>
 ${UPDATE_BLOCK}${EXTRA_NOTES}"
+    notify "$REPORT"
+else
+    log "Nessun aggiornamento né anomalia: notifica Telegram omessa (stato OK confermato via Healthchecks.io)."
 fi
 
-notify "$REPORT"
 if [[ $DNS_OK -eq 1 && ${#ERRORS[@]} -eq 0 ]]; then
     hc_ping "${HC_GUARDIAN_UPDATE_URL:-}"
 else

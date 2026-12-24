@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
 # dns-watchdog.sh — Watchdog di Auto-Guarigione + Report (Vorke V1 Roccella)
-# Eseguito ogni 60s via dns-watchdog.timer | Supporta: --report
+# Eseguito ogni 60s via dns-watchdog.timer | Supporta: --report, --weekly
 # =============================================================================
 set -u
 
@@ -76,9 +76,11 @@ ping_avg() {
 }
 
 send_status_report() {
+    local report_title="${1:-Status Report}"
     local date_str ping_r ping_q9 ping_cf dp_ver ts_ip pi_icon dp_icon ts_icon
     local row total blocked pct total_fmt pi_stats ok_rc fail_rc dnssec_str leap nts_str
     local raw="" cpu_temp ram_pct disk_pct uptime_str reboot_note=""
+    local deb_up update_block
 
     date_str=$(date '+%d/%m %H:%M')
     ping_r=$(ping_avg "$ROUTER_IP" 1)
@@ -109,6 +111,10 @@ send_status_report() {
 
     if command -v chronyc &>/dev/null; then
         leap=$(chronyc tracking 2>/dev/null | awk -F': ' '/Leap status/{print $2}' | xargs)
+        if [[ "$leap" != "Normal" ]]; then
+            chronyc waitsync 10 0 0 3 >/dev/null 2>&1 || true
+            leap=$(chronyc tracking 2>/dev/null | awk -F': ' '/Leap status/{print $2}' | xargs)
+        fi
         [[ "$leap" == "Normal" ]] && nts_str="🟢 NTS: <b>Sync</b>" || nts_str="⚠️ NTS: <b>${leap:-N/D}</b>"
     else
         nts_str="⚪ NTS: <b>N/D</b>"
@@ -128,11 +134,18 @@ send_status_report() {
     ram_pct=$(free -m | awk '/Mem:/ {printf "%d%%", ($3/$2)*100}')
     disk_pct=$(df -h / | awk 'NR==2 {print $5}')
     uptime_str=$(awk '{d=int($1/86400); h=int(($1%86400)/3600); m=int(($1%3600)/60); if (d>0) printf "%dg %dh", d, h; else if (h>0) printf "%dh %dm", h, m; else printf "%dm", m;}' /proc/uptime 2>/dev/null || echo "N/D")
+
+    deb_up=$(apt-get -s upgrade --with-new-pkgs 2>/dev/null | grep -oP '^\d+(?=\s+(aggiornat[oi]|upgraded))' || echo "0")
+    if [[ "${deb_up:-0}" -gt 0 ]]; then
+        update_block="• Debian: <b>${deb_up}</b> pacchetti in attesa (alle 04:30)"
+    else
+        update_block="└ Tutti i pacchetti e componenti già aggiornati."
+    fi
     [[ -f /var/run/reboot-required ]] && reboot_note="
-⚠️ <b>Riavvio manuale consigliato</b> (nuovo kernel)."
+🔄 <b>Riavvio programmato</b> alla prossima manutenzione (nuovo kernel/librerie)."
 
     notify "${HOST_HEADER}
-✅ <b>Status Report</b> · <i>${date_str}</i>
+✅ <b>${report_title}</b> · <i>${date_str}</i>
 ${SEP}
 
 🔐 <b>Rete &amp; Sicurezza DNS</b>
@@ -145,11 +158,17 @@ ${SEP}
 └ Router <code>${ping_r}</code> · Quad9 <code>${ping_q9}</code> · CF <code>${ping_cf}</code>
 
 🖥️ <b>Sistema</b>
-└ CPU <code>${cpu_temp}</code> · RAM <code>${ram_pct}</code> · Disco <code>${disk_pct}</code> · Up <code>${uptime_str}</code>${reboot_note}"
+└ CPU <code>${cpu_temp}</code> · RAM <code>${ram_pct}</code> · Disco <code>${disk_pct}</code> · Up <code>${uptime_str}</code>
+
+📦 <b>Aggiornamenti</b>
+${update_block}${reboot_note}"
 }
 
 if [[ "${1:-}" == "--report" ]]; then
-    send_status_report
+    send_status_report "Status Report"
+    exit 0
+elif [[ "${1:-}" == "--weekly" ]]; then
+    send_status_report "Report Settimanale"
     exit 0
 fi
 

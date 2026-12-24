@@ -1,0 +1,11 @@
+[Unit]
+Description=Report Settimanale Telegram DNS Guardian (Vorke V1)
+After=network-online.target pihole-FTL.service dnsproxy.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/dns-watchdog.sh --weekly
+User=root
+StandardOutput=journal
+StandardError=journal
