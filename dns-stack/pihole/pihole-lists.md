@@ -31,18 +31,10 @@ Vengono utilizzate esclusivamente **2 liste HaGeZi** in formato `adblock/` (`||d
 | `enelspa.sc.omtrdc.net` | Enel Adobe Analytics (compatibilità app/sito). |
 | `smetrics.enelenergia.it` | Enel Energia metriche (compatibilità app/sito). |
 | `webanalytics.regione.umbria.it` | Analytics portale Regione Umbria. |
-| `log.tailscale.com` | Tailscale telemetria/logging client. |
 | `firebaseinstallations.googleapis.com` | Firebase Installations (funzionamento app/notifiche). |
-| `firebase-settings.crashlytics.com` | Firebase Crashlytics (configurazione app). |
-| `crashlyticsreports-pa.googleapis.com` | Firebase Crashlytics (invio report). |
-| `firebaselogging-pa.googleapis.com` | Firebase Logging (telemetria app). |
-| `dpm.demdex.net` | Adobe Audience Manager (eccezione mirata su `demdex.net`). |
-| `adobedc.demdex.net` | Adobe Experience Cloud (eccezione mirata su `demdex.net`). |
-| `gslb-2.demdex.net` | Adobe Audience Manager GSLB (eccezione mirata su `demdex.net`). |
 | `fraud-api.dyneti.com` | Dyneti antifrode pagamenti/carte. |
 | `geolocation.onetrust.com` | OneTrust geolocalizzazione banner cookie. |
 | `privacyportal-de.onetrust.com` | OneTrust portale consenso privacy. |
-| `sentry.io` | Sentry error tracking (compatibilità app/siti). |
 
 ### Exact Deny (`type = 1`)
 | Dominio | Motivo |
@@ -55,9 +47,6 @@ Vengono utilizzate esclusivamente **2 liste HaGeZi** in formato `adblock/` (`||d
 | :--- | :--- |
 | `(\.\|^)online-metrix\.net$` | ThreatMetrix antifrode bancario e pagamenti (PagoPA/PayPal). |
 | `(\.\|^)branch\.io$` | Branch deep-linking (PagoPA/PayPal). |
-| `(\.\|^)apple\.com$` | Servizi Apple (compatibilità ecosistema iOS/macOS). |
-| `(\.\|^)mzstatic\.com$` | CDN media/asset Apple (App Store/iTunes). |
-| `(\.\|^)aaplimg\.com$` | CDN immagini/asset Apple. |
 
 ### Regex Deny (`type = 3`)
 | Regex | Motivo |
@@ -70,3 +59,4 @@ Vengono utilizzate esclusivamente **2 liste HaGeZi** in formato `adblock/` (`||d
 
 - **2026-11-30**: Pulizia `domainlist` (rimozione 10 regole ridondanti già coperte da regex), aggiunta commenti descrittivi su tutte le regole rimanenti ed esportazione CSV (`adlists.csv`, `domainlist.csv`).
 - **2026-12-04**: Aggiunta eccezione `cdnb.mediasetinfinity.mediaset.it` per risolvere l'errore di riproduzione `PLAYBACK-AV--1000` sull'app Mediaset Infinity (iOS) causato dal blocco CNAME su `gnsnpaw.com`.
+- **2026-12-26**: Pulizia allowlist: rimosse le 3 regex ampie Apple (`apple.com`, `mzstatic.com`, `aaplimg.com`, che bypassavano solo telemetria/ads come `iadsdk.apple.com` ed `experiments.apple.com`) e 8 domini di pura telemetria/tracking (`log.tailscale.com`, `firebaselogging-pa.googleapis.com`, `firebase-settings.crashlytics.com`, `crashlyticsreports-pa.googleapis.com`, `dpm.demdex.net`, `adobedc.demdex.net`, `gslb-2.demdex.net`, `sentry.io`).
