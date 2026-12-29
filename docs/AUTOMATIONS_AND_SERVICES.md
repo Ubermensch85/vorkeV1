@@ -32,10 +32,19 @@ Bot interattivo (`telegram-bot.service`) in ascolto via long-polling per il cont
 
 ---
 
-## 4. Aggiornamenti di Sistema (`update-system.sh`)
+## 4. Aggiornamenti Notturni, Safe Reboot e Monitoraggio Armonizzato
 
-Script automatizzato per il mantenimento periodico della distribuzione Debian e dei componenti applicativi:
-- Aggiornamento indice pacchetti (`apt-get update`).
-- Avanzamento pacchetti (`apt-get dist-upgrade -y` in modalità non interattiva).
-- Rimozione automatica delle dipendenze orfane e pulizia cache (`autoremove`, `autoclean`).
-- Aggiornamento integrato di Pi-hole (`pihole updatePihole`).
+La manutenzione e il monitoraggio del Vorke sono armonizzati con il nodo gemello **ProDesk 600** (Perugia) per azzerare il rumore sulle notifiche mantenendo copertura totale sui guasti:
+
+- **`guardian-update.timer` / `guardian-update.sh`** (esecuzione notturna):
+  - Esegue `apt-get update && apt-get dist-upgrade` in modalità non interattiva tramite il drop-in `system-tuning/99guardian-local`, aggiorna Pi-hole Gravity e verifica nuove release di `dnsproxy`.
+  - **Safe Reboot controllato:** se un aggiornamento kernel/librerie crea `/var/run/reboot-required`, verifica la stabilità del sistema e pianifica un riavvio pulito (con ripristino automatico di rete, DNS, Tailscale e sincronizzazione oraria `chronyc waitsync`).
+  - **Policy Telegram silenziosa (*no-op*):** se la manutenzione non applica aggiornamenti né rileva errori, non invia messaggi su Telegram ma registra comunque l'esito positivo su **Healthchecks.io**.
+- **`healthchecks-heartbeat.timer`**: invia un ping *dead-man's switch* ogni 10 minuti verso Healthchecks.io (URL segreti salvati esclusivamente in `/etc/dns-guardian/healthchecks.conf`, `chmod 600`, mai committati su Git).
+- **`guardian-weekly-report.timer`**: ogni **domenica alle 20:00** invia su Telegram un riepilogo consolidato (uptime, query DNS, percentuale blocco, stato disco/RAM/temperatura).
+
+---
+
+## 5. Stato Stack Multimediale (On-Demand)
+
+I servizi multimediali (`jellyfin`, `plexmediaserver`, `smbd`, `nmbd`, `transmission-daemon`) e le relative automazioni sono attualmente **stoppati e disabilitati** (`systemctl disable --now`) per minimizzare consumi e superficie d'attacco, mantenendo intatte configurazioni (`multimedia/`) e regole UFW per eventuale riattivazione manuale on-demand.

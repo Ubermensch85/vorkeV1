@@ -34,7 +34,7 @@ Lo stack include una suite di resilienza automatica contenuta in `dns-stack/`:
   - Se è disponibile un aggiornamento binario, effettua il download, verifica l'integrità e riavvia `dnsproxy.service` in modo trasparente.
 
 - **`verify.sh`**:
-  - Script diagnostico interattivo per validare la connettività upstream, la risoluzione DoQ, il blocco Pi-hole e il corretto fallimento dei domini DNSSEC non validi (`dnssec-failed.org`).
+  - Script diagnostico interattivo per validare la connettività upstream, la risoluzione DoH HTTP/2 TLS 1.3, il blocco Pi-hole e il corretto fallimento dei domini DNSSEC non validi (`dnssec-failed.org`).
 
 ---
 
